@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0a0d">
+  <title>SharDecor — фотозоны, входные группы и свадебный декор в Челябинске</title>
+  <meta name="description" content="SharDecor в Челябинске: оформление свадеб, фотозон и входных групп ресторанов и бутиков. Более 3 000 реализованных проектов.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Living GLSL ShaderGradient & Hero Liquid-Chrome 3D Canvas -->
+  <canvas id="shader-canvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Liquid-Glass Top Bar -->
+  <div class="top-nav-wrap">
+    <header class="top-nav liquid-glass">
+      <a class="liquid-brand" href="#hero">SharDecor</a>
+
+      <nav class="nav-links" aria-label="Навигация">
+        <a href="#gallery">Проекты</a>
+        <a href="#pricing">Цены</a>
+        <a href="#estimator">Калькулятор</a>
+      </nav>
+
+      <div class="nav-right">
+        <a class="nav-phone" href="tel:+79191150286">+7 (919) 115-02-86</a>
+        <a class="btn btn-primary" href="#estimator">Рассчитать</a>
+      </div>
+    </header>
+  </div>
+
+  <main class="page-layer">
+    <!-- SECTION 1: HERO WITH 3D LIQUID-CHROME SCULPTURE & SHADERGRADIENT -->
+    <section class="hero" id="hero">
+      <div class="wrap hero__main">
+        <div>
+          <h1 class="hero__title">Фотозоны, свадьбы и фасады</h1>
+          <p class="hero__lead">
+            Оформляем свадебные площадки, корпоративные события и входные группы ресторанов и бутиков в Челябинске с доставкой, монтажом и демонтажом.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn-primary" href="#gallery">Смотреть проекты</a>
+            <a class="btn btn-glass" href="#estimator">Рассчитать бюджет</a>
+          </div>
+        </div>
+        <div aria-hidden="true"></div>
+      </div>
+
+      <div class="wrap hero__footer">
+        <div class="hero-metric">
+          <strong>3&nbsp;000+</strong>
+          <span>Оформленных событий в Челябинске и области</span>
+        </div>
+        <div class="hero-metric">
+          <strong>от 24&nbsp;000&nbsp;₽</strong>
+          <span>Фотозоны, свадьбы и входные группы под ключ</span>
+        </div>
+        <div class="hero-metric">
+          <strong>0&nbsp;₽ доставка</strong>
+          <span>Привозим, собираем и аккуратно разбираем сами</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: PINNED HORIZONTAL CINEMA GALLERY (1:1 NATIVE CRISP PHOTOS) -->
+    <section class="cinema-section" id="gallery" aria-label="Реализованные проекты в Челябинске">
+      <div class="cinema-sticky">
+        <div class="wrap cinema-top">
+          <h2>Реализованные проекты</h2>
+          <div class="cinema-hint">
+            <span id="cinema-counter">01 / 08</span>
+            <div class="cinema-arrows">
+              <button class="cinema-arrow" id="cinema-prev" type="button" aria-label="Предыдущий проект">←</button>
+              <button class="cinema-arrow" id="cinema-next" type="button" aria-label="Следующий проект">→</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cinema-viewport">
+          <div class="cinema-track" id="cinema-track">
+            <button class="cinema-card" type="button" data-id="specifica-pine">
+              <img class="cinema-card__img pos-top-40" src="./assets/orig/specifica_pine.jpg" alt="Входная группа бутика Specifica с хвойной аркой и кристаллами">
+              <div class="cinema-card__badge liquid-glass-deep">
+                <div>
+                  <span class="cinema-card__title">Бутик Specifica</span>
+                  <span class="cinema-card__sub">Хвойная арка и кристаллы</span>
+                </div>
+                <span class="cinema-card__price">75&nbsp;000&nbsp;₽</span>
+              </div>
+            </button>
+
+            <button class="cinema-card" type="button" data-id="the-ceno">
+              <img class="cinema-card__img pos-mid-50" src="./assets/orig/the_ceno.jpg" alt="Входная группа The Ceno с голубыми маками">
+              <div class="cinema-card__badge liquid-glass-deep">
+                <div>
+                  <span class="cinema-card__title">The Ceno</span>
+                  <span class="cinema-card__sub">Входная группа с маками</span>
+                </div>
+                <span class="cinema-card__price">150&nbsp;000&nbsp;₽</span>
+              </div>
+            </button>
+
+            <button class="cinema-card cinema-card--wide" type="button" data-id="banquet-tent">
+              <img class="cinema-card__img" src="./assets/orig/banquet_tent.png" alt="Оформление банкета в стеклянном шатре с бордовым бархатом">
+              <div class="cinema-card__badge liquid-glass-deep">
+                <div>
+                  <span class="cinema-card__title">Стеклянный шатёр</span>
+                  <span class="cinema-card__sub">Бархатный банкет и свет</span>
+                </div>
+                <span class="cinema-card__price">по смете</span>
+              </div>
+            </button>
+
+            <button class="cinema-card" type="button" data-id="pearls-drapery">
+              <img class="cinema-card__img pos-mid-46" src="./assets/orig/pearls_drapery.jpg" alt="Фотозона с атласной драпировкой, жемчугом и свечами">
+              <div class="cinema-card__badge liquid-glass-deep">
+                <div>
+                  <span class="cinema-card__title">Драпировка и жемчуг</span>
+                  <span class="cinema-card__sub">Свадебная и банкетная зона</span>
+                </div>
+                <span class="cinema-card__price">39&nbsp;000&nbsp;₽</span>
+              </div>
+            </button>
+
+            <button class="cinema-card" type="button" data-id="specifica-bow">
+              <img class="cinema-card__img pos-mid-46" src="./assets/orig/specifica_bow.jpg" alt="Фасад бутика Specifica с атласным бантом и цветами">
+              <div class="cinema-card__badge liquid-glass-deep">
+                <div>
+                  <span class="cinema-card__title">Specifica · Бант</span>
+                  <span class="cinema-card__sub">Текстиль и живые цветы</span>
+                </div>
+                <span class="cinema-card__price">75&nbsp;000&nbsp;₽</span>
+              </div>
+            </button>
+
+            <button class="cinema-card cinema-card--wide" type="button" data-id="sketch-facade">
+              <img class="cinema-card__img" src="./assets/orig/sketch_facade.jpg" alt="Входная группа ресторана Sketch с хвоей и алыми косами">
+              <div class="cinema-card__badge liquid-glass-deep">
+                <div>
+                  <span class="cinema-card__title">Ресторан Sketch</span>
+                  <span class="cinema-card__sub">Хвоя и алые плетёные косы</span>
+                </div>
+                <span class="cinema-card__price">85&nbsp;000&nbsp;₽</span>
+              </div>
+            </button>
+
+            <button class="cinema-card" type="button" data-id="hot-beef">
+              <img class="cinema-card__img pos-mid-44" src="./assets/orig/hot_beef.jpg" alt="Зимняя входная группа гриль-бара Hot beef с чёрным бархатным бантом">
+              <div class="cinema-card__badge liquid-glass-deep">
+                <div>
+                  <span class="cinema-card__title">Гриль-бар Hot beef</span>
+                  <span class="cinema-card__sub">Еловая арка и бархатный бант</span>
+                </div>
+                <span class="cinema-card__price">85&nbsp;000&nbsp;₽</span>
+              </div>
+            </button>
+
+            <button class="cinema-card" type="button" data-id="lujo-florals">
+              <img class="cinema-card__img pos-mid-52" src="./assets/orig/lujo_florals.jpg" alt="Настольная флористика для бизнес-завтрака LUJO LOTI">
+              <div class="cinema-card__badge liquid-glass-deep">
+                <div>
+                  <span class="cinema-card__title">LUJO × LOTI</span>
+                  <span class="cinema-card__sub">Настольная флористика</span>
+                </div>
+                <span class="cinema-card__price">от 25&nbsp;000&nbsp;₽</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="wrap">
+          <div class="cinema-progress" aria-hidden="true">
+            <div class="cinema-progress__fill" id="cinema-fill"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE HOVER-PREVIEW PRICE INDEX -->
+    <section class="band" id="pricing">
+      <div class="wrap">
+        <div class="band-head">
+          <h2>Форматы и реальные бюджеты</h2>
+          <p>
+            Наведите на строку, чтобы увидеть живой пример. Нажмите на любой формат, чтобы сразу перейти к расчёту по вашим размерам.
+          </p>
+        </div>
+
+        <div class="index-layout">
+          <div class="price-list">
+            <button
+              class="price-row is-active"
+              type="button"
+              data-preset="facade"
+              data-img="./assets/orig/the_ceno.jpg"
+              data-alt="Ресторанная входная группа The Ceno"
+            >
+              <div>
+                <span class="price-row__name">Ресторанные фасады и частные дома</span>
+                <span class="price-row__desc">Sketch, Будуар, Hot beef, The Center, The Ceno — хвойные и цветочные арки, подсветка, сезонный декор под ключ</span>
+              </div>
+              <span class="price-row__val">85&nbsp;000 – 150&nbsp;000&nbsp;₽</span>
+            </button>
+
+            <button
+              class="price-row"
+              type="button"
+              data-preset="facade"
+              data-img="./assets/orig/specifica_pine.jpg"
+              data-alt="Входная группа бутика Specifica"
+            >
+              <div>
+                <span class="price-row__name">Входные группы бутиков и студий</span>
+                <span class="price-row__desc">Specifica, Молодёжка, магазины Челябинска и Копейска — замер, крепёж, в среднем около 8 000 ₽ за метр</span>
+              </div>
+              <span class="price-row__val">65&nbsp;000 – 75&nbsp;000&nbsp;₽</span>
+            </button>
+
+            <button
+              class="price-row"
+              type="button"
+              data-preset="wedding"
+              data-img="./assets/orig/pearls_drapery.jpg"
+              data-alt="Свадебная фотозона с драпировкой и жемчугом"
+            >
+              <div>
+                <span class="price-row__name">Оформление свадеб и тканевые фотозоны</span>
+                <span class="price-row__desc">Атлас, бархат, жемчуг, свечи, президиумы и стеклянные шатры — полная сборка площадки и демонтаж</span>
+              </div>
+              <span class="price-row__val">от 39&nbsp;000&nbsp;₽</span>
+            </button>
+
+            <button
+              class="price-row"
+              type="button"
+              data-preset="interior"
+              data-img="./assets/orig/lujo_florals.jpg"
+              data-alt="Настольная флористика LUJO LOTI"
+            >
+              <div>
+                <span class="price-row__name">Интерьерные зеркала и флористика столов</span>
+                <span class="price-row__desc">Композиции из живых или стабилизированных цветов для ресторанов, шоурумов и бизнес-завтраков</span>
+              </div>
+              <span class="price-row__val">от 25&nbsp;000&nbsp;₽</span>
+            </button>
+
+            <button
+              class="price-row"
+              type="button"
+              data-preset="photozone"
+              data-img="./assets/orig/banquet_tent.png"
+              data-alt="Банкетная и корпоративная фотозона"
+            >
+              <div>
+                <span class="price-row__name">Корпоративные фотозоны и пресс-воллы</span>
+                <span class="price-row__desc">Отель «Берёзка», панели, пайетки, подиумы и брендированные зоны для мероприятий с бесплатной доставкой</span>
+              </div>
+              <span class="price-row__val">24&nbsp;000 – 29&nbsp;000&nbsp;₽</span>
+            </button>
+          </div>
+
+          <div class="index-preview" id="index-preview">
+            <img id="index-preview-img" src="./assets/orig/the_ceno.jpg" alt="Ресторанная входная группа The Ceno">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: LIQUID-GLASS LIVE BUDGET ESTIMATOR -->
+    <section class="band band--clear" id="estimator">
+      <div class="wrap">
+        <div class="band-head">
+          <h2>Расчёт вашего проекта</h2>
+          <p>
+            Выберите направление и ширину зоны — калькулятор сразу покажет реальный диапазон бюджета и соберёт готовую заявку в WhatsApp или ВКонтакте.
+          </p>
+        </div>
+
+        <div class="estimator-wrap">
+          <div class="est-panel liquid-glass">
+            <div class="field">
+              <span class="field-title">Направление</span>
+              <div class="preset-grid">
+                <button class="preset-btn is-active" type="button" data-preset="facade" aria-pressed="true">
+                  <span>Входная группа / фасад</span>
+                  <small>от 65 000 ₽ · рестораны и бутики</small>
+                </button>
+                <button class="preset-btn" type="button" data-preset="wedding" aria-pressed="false">
+                  <span>Свадьба или банкет</span>
+                  <small>от 39 000 ₽ · драпировка, бархат, свет</small>
+                </button>
+                <button class="preset-btn" type="button" data-preset="photozone" aria-pressed="false">
+                  <span>Фотозона на событие</span>
+                  <small>от 24 000 ₽ · корпоратив, бизнес, бренд</small>
+                </button>
+                <button class="preset-btn" type="button" data-preset="interior" aria-pressed="false">
+                  <span>Интерьер и флористика</span>
+                  <small>от 25 000 ₽ · зеркала и столы</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="range-head">
+                <label for="est-width">Ширина зоны или входного проёма</label>
+                <span class="range-num" id="est-width-val">5&nbsp;м</span>
+              </div>
+              <input id="est-width" type="range" min="3" max="12" step="1" value="5">
+            </div>
+
+            <div class="field">
+              <span class="field-title">Дополнительные акценты</span>
+              <div class="chips">
+                <button class="chip" type="button" data-id="light" data-cost="9000" data-label="Тёплая подсветка / неон" aria-pressed="false">Тёплая подсветка</button>
+                <button class="chip" type="button" data-id="florals" data-cost="15000" data-label="Живая флористика" aria-pressed="false">Живая флористика</button>
+                <button class="chip" type="button" data-id="podium" data-cost="8000" data-label="Подиум и свечи" aria-pressed="false">Подиум и свечи</button>
+                <button class="chip" type="button" data-id="suburb" data-cost="5000" data-label="Выезд по области" aria-pressed="false">Выезд по области</button>
+              </div>
+            </div>
+
+            <div class="input-row">
+              <div class="field">
+                <label for="est-date">Дата события</label>
+                <input class="glass-input" id="est-date" type="text" placeholder="Например, 24 мая">
+              </div>
+              <div class="field">
+                <label for="est-contact">Площадка или телефон</label>
+                <input class="glass-input" id="est-contact" type="text" placeholder="Ресторан / +7 919 ...">
+              </div>
+            </div>
+          </div>
+
+          <aside class="est-summary liquid-glass-deep" aria-live="polite">
+            <div>
+              <span class="field-title">Ориентир бюджета</span>
+              <div class="est-total" id="out-total">61&nbsp;000 – 72&nbsp;000&nbsp;₽</div>
+            </div>
+
+            <dl class="est-dl">
+              <div>
+                <dt>Формат</dt>
+                <dd id="out-type">Входная группа / фасад</dd>
+              </div>
+              <div>
+                <dt>Масштаб</dt>
+                <dd id="out-width">5&nbsp;м (монтаж и демонтаж включены)</dd>
+              </div>
+              <div>
+                <dt>Акценты</dt>
+                <dd id="out-addons">Базовая комплектация</dd>
+              </div>
+            </dl>
+
+            <div class="est-actions">
+              <a class="btn btn-primary" id="btn-wa" href="https://wa.me/79191150286" target="_blank" rel="noopener noreferrer">Отправить расчёт в WhatsApp</a>
+              <button class="btn btn-glass" id="btn-copy" type="button">Скопировать для ВКонтакте</button>
+            </div>
+
+            <p class="est-note" id="est-note">
+              Точную смету подтвердим после просмотра фото вашей площадки. На финальном запуске сюда также подключается мгновенная отправка заявок в Telegram.
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer page-layer">
+    <div class="wrap">
+      <div class="footer-row">
+        <div class="footer-col">
+          <span class="liquid-brand">SharDecor</span>
+          <span>Фотозоны, входные группы и свадебное оформление в Челябинске под ключ.</span>
+        </div>
+        <div class="footer-col">
+          <strong>Контакты</strong>
+          <a href="tel:+79191150286">+7 (919) 115-02-86</a>
+          <a href="https://wa.me/79191150286" target="_blank" rel="noopener noreferrer">WhatsApp студии</a>
+          <a href="https://vk.com/shardecor174" target="_blank" rel="noopener noreferrer">Сообщество ВКонтакте</a>
+        </div>
+        <div class="footer-col">
+          <strong>Локация</strong>
+          <span>Челябинск, ул. Тарасова, 46</span>
+          <span>Ольга Герасимова</span>
+          <span>Бесплатная доставка по городу</span>
+        </div>
+      </div>
+      <div class="footer-copy">
+        <span>SharDecor · Челябинск</span>
+        <span>Реальные проекты сообщества vk.com/shardecor174</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Fullscreen Liquid-Glass Project Modal -->
+  <div class="modal" id="project-modal" role="dialog" aria-modal="true" aria-labelledby="m-title" aria-hidden="true">
+    <div class="modal-card liquid-glass-deep">
+      <div class="modal-media">
+        <img id="m-img" src="./assets/orig/specifica_pine.jpg" alt="">
+      </div>
+      <div class="modal-body">
+        <div class="modal-top">
+          <span class="cinema-card__sub" id="m-counter">1 / 8</span>
+          <button class="btn btn-glass" id="m-close" type="button">Закрыть</button>
+        </div>
+        <h3 id="m-title">Бутик Specifica</h3>
+        <div class="modal-price" id="m-price">75&nbsp;000&nbsp;₽</div>
+        <p class="modal-desc" id="m-desc"></p>
+        <button class="btn btn-primary" id="m-calc" type="button" data-preset="facade">Рассчитать похожий проект</button>
+        <div class="modal-nav">
+          <button class="btn btn-glass" id="m-prev" type="button">Предыдущий</button>
+          <button class="btn btn-glass" id="m-next" type="button">Следующий</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./ui.js"></script>
+</body>
+</html>
