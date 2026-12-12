@@ -157,8 +157,16 @@ export function initShaderWorld() {
     return null;
   }
 
+  function getViewportSize() {
+    const w = canvas.clientWidth || window.innerWidth;
+    const h = canvas.clientHeight || window.innerHeight;
+    return { w: Math.max(1, w), h: Math.max(1, h) };
+  }
+
+  let { w: lastW, h: lastH } = getViewportSize();
+
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(lastW, lastH, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.06;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -167,7 +175,7 @@ export function initShaderWorld() {
   scene.background = new THREE.Color(0x0d0a0d);
   scene.environment = buildStudioEnvMap(renderer);
 
-  const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 80);
+  const camera = new THREE.PerspectiveCamera(40, lastW / lastH, 0.1, 80);
   camera.position.set(0, 0, 9.2);
 
   /* Studio lights for the Liquid-Chrome Sculpture */
@@ -199,7 +207,7 @@ export function initShaderWorld() {
 
   /* 2. Hero Sculptural Liquid-Chrome & Crystal Centerpiece (liquid-logo aesthetic) */
   const heroObj = new THREE.Group();
-  heroObj.position.set(2.35, 0.1, 0);
+  heroObj.position.set(lastW < 960 ? 0.0 : 2.35, 0.1, 0);
   scene.add(heroObj);
 
   const chromeMat = new THREE.MeshPhysicalMaterial({
@@ -284,16 +292,27 @@ export function initShaderWorld() {
 
   window.addEventListener("scroll", updateScroll, { passive: true });
   window.addEventListener("pointermove", (e) => {
+    if (e.pointerType && e.pointerType !== "mouse") return;
+    if (window.innerWidth <= 768) return;
     mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
     mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
   }, { passive: true });
 
-  window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
+  function handleResize() {
+    const { w, h } = getViewportSize();
+    if (w === lastW && h === lastH) return;
+    lastW = w;
+    lastH = h;
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(w, h, false);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  });
+  }
+
+  window.addEventListener("resize", handleResize);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", handleResize);
+  }
 
   const clock = new THREE.Clock();
 
@@ -302,7 +321,17 @@ export function initShaderWorld() {
     const t = clock.getElapsedTime();
 
     if (!paused) {
-      mouseSmooth.lerp(mouse, 0.06);
+      handleResize();
+
+      const isMobile = lastW <= 768;
+      const isCompact = lastW < 960;
+
+      if (isMobile) {
+        mouse.set(0, 0);
+        mouseSmooth.set(0, 0);
+      } else {
+        mouseSmooth.lerp(mouse, 0.06);
+      }
       scrollSmooth += (scrollNorm - scrollSmooth) * 0.08;
 
       silkMat.uniforms.uTime.value = t;
@@ -310,14 +339,31 @@ export function initShaderWorld() {
       silkMat.uniforms.uMouse.value.copy(mouseSmooth);
 
       // Smoothly lift & scale the 3D Hero Sculpture out of view as you descend into the crisp photo gallery
-      const heroExit = Math.min(1, window.scrollY / Math.max(1, window.innerHeight * 0.95));
-      const isCompact = window.innerWidth < 960;
-      const baseX = isCompact ? 0.0 : 2.35;
-      const baseScale = isCompact ? 0.68 : 1.0;
+      const heroExit = Math.min(1, window.scrollY / Math.max(1, lastH * 0.95));
 
-      heroObj.position.x = baseX + mouseSmooth.x * 0.35;
-      heroObj.position.y = 0.1 + heroExit * 5.8 + mouseSmooth.y * 0.25;
-      heroObj.position.z = heroExit * 2.5;
+      let baseX = 2.35;
+      let baseY = 0.1;
+      let baseZ = 0.0;
+      let baseScale = 1.0;
+
+      if (isMobile) {
+        const halfH = camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+        const halfW = halfH * camera.aspect;
+        baseX = 0.0;
+        baseY = 0.15;
+        baseZ = -0.5;
+        baseScale = Math.min(0.58, Math.max(0.42, halfW / 2.95));
+      } else if (isCompact) {
+        baseX = 0.0;
+        baseScale = 0.68;
+      }
+
+      const pointerShiftX = isMobile ? 0 : mouseSmooth.x * 0.35;
+      const pointerShiftY = isMobile ? 0 : mouseSmooth.y * 0.25;
+
+      heroObj.position.x = baseX + pointerShiftX;
+      heroObj.position.y = baseY + heroExit * 5.8 + pointerShiftY;
+      heroObj.position.z = baseZ + heroExit * 2.5;
       heroObj.scale.setScalar(baseScale * (1 + heroExit * 0.22));
       heroObj.visible = heroExit < 0.98;
 

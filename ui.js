@@ -80,6 +80,8 @@ initShaderWorld();
 
 /* 2. Pinned Horizontal Cinema Gallery with Silky Lerp Inertia & Internal Frame Parallax */
 const cinemaSection = document.getElementById("gallery");
+const cinemaSticky = cinemaSection ? cinemaSection.querySelector(".cinema-sticky") : null;
+const cinemaViewport = cinemaSection ? cinemaSection.querySelector(".cinema-viewport") : null;
 const cinemaTrack = document.getElementById("cinema-track");
 const cinemaFill = document.getElementById("cinema-fill");
 const cinemaCounter = document.getElementById("cinema-counter");
@@ -91,21 +93,33 @@ const btnNextSlide = document.getElementById("cinema-next");
 let targetP = 0;
 let currentP = 0;
 
+function getCinemaScrollable() {
+  if (!cinemaSection) return 1;
+  const stickyH = (window.innerWidth <= 768 && cinemaSticky)
+    ? cinemaSticky.offsetHeight
+    : window.innerHeight;
+  return Math.max(1, cinemaSection.offsetHeight - stickyH);
+}
+
 function getCinemaProgress() {
   if (!cinemaSection) return 0;
   const rect = cinemaSection.getBoundingClientRect();
-  const scrollable = Math.max(1, cinemaSection.offsetHeight - window.innerHeight);
-  return Math.min(1, Math.max(0, -rect.top / scrollable));
+  const scrollable = getCinemaScrollable();
+  const raw = -rect.top / scrollable;
+  const mapped = window.innerWidth <= 768 ? raw / 0.94 : raw;
+  return Math.min(1, Math.max(0, mapped));
 }
 
 function tickCinema() {
   window.requestAnimationFrame(tickCinema);
-  if (!cinemaSection || !cinemaTrack || window.innerWidth <= 768) return;
+  if (!cinemaSection || !cinemaTrack) return;
 
+  const isMobile = window.innerWidth <= 768;
   targetP = getCinemaProgress();
-  currentP += (targetP - currentP) * 0.09;
+  currentP += (targetP - currentP) * (isMobile ? 0.22 : 0.09);
 
-  const maxShift = Math.max(0, cinemaTrack.scrollWidth - window.innerWidth);
+  const vw = (isMobile && cinemaViewport) ? cinemaViewport.clientWidth : window.innerWidth;
+  const maxShift = Math.max(0, cinemaTrack.scrollWidth - vw);
   const tx = -currentP * maxShift;
   cinemaTrack.style.transform = `translate3d(${tx.toFixed(2)}px, 0, 0)`;
 
@@ -114,12 +128,11 @@ function tickCinema() {
   }
 
   // Smooth internal depth parallax inside each crisp native <img>
-  const vw = window.innerWidth;
   cinemaCards.forEach((card, i) => {
     const img = cinemaImgs[i];
     if (!img) return;
     const r = card.getBoundingClientRect();
-    const centerNorm = (r.left + r.width * 0.5 - vw * 0.5) / vw; // -0.8 .. +0.8
+    const centerNorm = (r.left + r.width * 0.5 - vw * 0.5) / Math.max(1, vw); // -0.8 .. +0.8
     const shiftPct = -4 + Math.max(-1, Math.min(1, centerNorm)) * 3.5;
     img.style.transform = `translate3d(${shiftPct.toFixed(2)}%, 0, 0)`;
   });
@@ -132,7 +145,7 @@ function tickCinema() {
 
 function scrollCinemaBy(deltaFrac) {
   if (!cinemaSection) return;
-  const scrollable = Math.max(1, cinemaSection.offsetHeight - window.innerHeight);
+  const scrollable = getCinemaScrollable();
   const nextP = Math.min(1, Math.max(0, getCinemaProgress() + deltaFrac));
   const top = cinemaSection.getBoundingClientRect().top + window.scrollY + nextP * scrollable;
   window.scrollTo({ top, behavior: "smooth" });
