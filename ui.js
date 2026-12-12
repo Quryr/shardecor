@@ -92,33 +92,78 @@ const btnNextSlide = document.getElementById("cinema-next");
 
 let targetP = 0;
 let currentP = 0;
+let lastCounterIdx = 1;
+let lastMobileY = -1;
+let cachedMobileTop = 0;
+let cachedMobileScrollable = 1;
+let cachedMobileMaxShift = 0;
+
+function measureMobileCinema() {
+  if (!cinemaSection || !cinemaTrack) return;
+  const stickyH = cinemaSticky ? cinemaSticky.offsetHeight : window.innerHeight;
+  const viewW = cinemaViewport ? cinemaViewport.clientWidth : window.innerWidth;
+  cachedMobileTop = cinemaSection.getBoundingClientRect().top + window.scrollY;
+  cachedMobileScrollable = Math.max(1, cinemaSection.offsetHeight - stickyH);
+  cachedMobileMaxShift = Math.max(0, cinemaTrack.scrollWidth - viewW);
+  lastMobileY = -1;
+}
 
 function getCinemaScrollable() {
   if (!cinemaSection) return 1;
-  const stickyH = (window.innerWidth <= 768 && cinemaSticky)
-    ? cinemaSticky.offsetHeight
-    : window.innerHeight;
-  return Math.max(1, cinemaSection.offsetHeight - stickyH);
+  if (window.innerWidth <= 768) return cachedMobileScrollable;
+  return Math.max(1, cinemaSection.offsetHeight - window.innerHeight);
 }
 
 function getCinemaProgress() {
   if (!cinemaSection) return 0;
+  if (window.innerWidth <= 768) {
+    const raw = (window.scrollY - cachedMobileTop) / cachedMobileScrollable;
+    return Math.min(1, Math.max(0, raw / 0.94));
+  }
   const rect = cinemaSection.getBoundingClientRect();
   const scrollable = getCinemaScrollable();
-  const raw = -rect.top / scrollable;
-  const mapped = window.innerWidth <= 768 ? raw / 0.94 : raw;
-  return Math.min(1, Math.max(0, mapped));
+  return Math.min(1, Math.max(0, -rect.top / scrollable));
+}
+
+function syncMobileCinema(force = false) {
+  if (!cinemaSection || !cinemaTrack || window.innerWidth > 768) return;
+  const sy = window.scrollY;
+  if (!force && sy === lastMobileY) return;
+  lastMobileY = sy;
+
+  const p = getCinemaProgress();
+  currentP = p;
+  targetP = p;
+
+  const tx = -p * cachedMobileMaxShift;
+  cinemaTrack.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`;
+
+  if (cinemaFill) {
+    cinemaFill.style.transform = `scaleX(${Math.max(0.05, p).toFixed(4)})`;
+  }
+
+  if (cinemaCounter) {
+    const idx = Math.min(PROJECTS.length, Math.max(1, Math.round(p * (PROJECTS.length - 1)) + 1));
+    if (idx !== lastCounterIdx) {
+      lastCounterIdx = idx;
+      cinemaCounter.textContent = `0${idx} / 0${PROJECTS.length}`;
+    }
+  }
 }
 
 function tickCinema() {
   window.requestAnimationFrame(tickCinema);
   if (!cinemaSection || !cinemaTrack) return;
 
-  const isMobile = window.innerWidth <= 768;
-  targetP = getCinemaProgress();
-  currentP += (targetP - currentP) * (isMobile ? 0.22 : 0.09);
+  if (window.innerWidth <= 768) {
+    syncMobileCinema(false);
+    return;
+  }
 
-  const vw = (isMobile && cinemaViewport) ? cinemaViewport.clientWidth : window.innerWidth;
+  targetP = getCinemaProgress();
+  currentP += (targetP - currentP) * 0.09;
+
+  const vw = window.innerWidth;
   const maxShift = Math.max(0, cinemaTrack.scrollWidth - vw);
   const tx = -currentP * maxShift;
   cinemaTrack.style.transform = `translate3d(${tx.toFixed(2)}px, 0, 0)`;
@@ -127,7 +172,7 @@ function tickCinema() {
     cinemaFill.style.transform = `scaleX(${Math.max(0.05, currentP).toFixed(4)})`;
   }
 
-  // Smooth internal depth parallax inside each crisp native <img>
+  // Smooth internal depth parallax inside each crisp native <img> (desktop only)
   cinemaCards.forEach((card, i) => {
     const img = cinemaImgs[i];
     if (!img) return;
@@ -139,7 +184,10 @@ function tickCinema() {
 
   if (cinemaCounter) {
     const idx = Math.min(PROJECTS.length, Math.max(1, Math.round(currentP * (PROJECTS.length - 1)) + 1));
-    cinemaCounter.textContent = `0${idx} / 0${PROJECTS.length}`;
+    if (idx !== lastCounterIdx) {
+      lastCounterIdx = idx;
+      cinemaCounter.textContent = `0${idx} / 0${PROJECTS.length}`;
+    }
   }
 }
 
@@ -153,6 +201,31 @@ function scrollCinemaBy(deltaFrac) {
 
 if (btnPrevSlide) btnPrevSlide.addEventListener("click", () => scrollCinemaBy(-0.16));
 if (btnNextSlide) btnNextSlide.addEventListener("click", () => scrollCinemaBy(0.16));
+
+measureMobileCinema();
+syncMobileCinema(true);
+window.addEventListener("scroll", () => syncMobileCinema(false), { passive: true });
+window.addEventListener("touchmove", () => syncMobileCinema(false), { passive: true });
+window.addEventListener("resize", () => {
+  measureMobileCinema();
+  syncMobileCinema(true);
+});
+window.addEventListener("orientationchange", () => {
+  window.setTimeout(() => {
+    measureMobileCinema();
+    syncMobileCinema(true);
+  }, 200);
+});
+window.addEventListener("load", () => {
+  measureMobileCinema();
+  syncMobileCinema(true);
+});
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => {
+    measureMobileCinema();
+    syncMobileCinema(true);
+  });
+}
 tickCinema();
 
 /* 3. Interactive Hover-Preview Price Index */

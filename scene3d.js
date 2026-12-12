@@ -164,8 +164,9 @@ export function initShaderWorld() {
   }
 
   let { w: lastW, h: lastH } = getViewportSize();
+  const isMobileInit = lastW <= 768;
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileInit ? 1.25 : 2));
   renderer.setSize(lastW, lastH, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.06;
@@ -190,7 +191,9 @@ export function initShaderWorld() {
   scene.add(rim);
 
   /* 1. Full-bleed ShaderGradient 3D Silk Backdrop */
-  const silkGeo = new THREE.PlaneGeometry(34, 22, 96, 64);
+  const silkGeo = isMobileInit
+    ? new THREE.PlaneGeometry(34, 22, 40, 28)
+    : new THREE.PlaneGeometry(34, 22, 96, 64);
   const silkMat = new THREE.ShaderMaterial({
     vertexShader: SILK_VERT,
     fragmentShader: SILK_FRAG,
@@ -219,34 +222,50 @@ export function initShaderWorld() {
     envMapIntensity: 1.85
   });
 
-  const crystalMat = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff,
-    metalness: 0.04,
-    roughness: 0.03,
-    transmission: 0.94,
-    ior: 1.52,
-    thickness: 1.4,
-    clearcoat: 1.0,
-    envMapIntensity: 2.0
-  });
+  // On mobile, avoid double-pass full-screen transmission render target to stay locked at 60fps
+  const crystalMat = isMobileInit
+    ? new THREE.MeshPhysicalMaterial({
+        color: 0xfff5e8,
+        metalness: 0.25,
+        roughness: 0.04,
+        transparent: true,
+        opacity: 0.42,
+        clearcoat: 1.0,
+        envMapIntensity: 2.3,
+        depthWrite: false
+      })
+    : new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        metalness: 0.04,
+        roughness: 0.03,
+        transmission: 0.94,
+        ior: 1.52,
+        thickness: 1.4,
+        clearcoat: 1.0,
+        envMapIntensity: 2.0
+      });
 
   // Sculptural fluid champagne-chrome knot
   const mainSculpture = new THREE.Mesh(
-    new THREE.TorusKnotGeometry(1.42, 0.34, 220, 44, 2, 3),
+    isMobileInit
+      ? new THREE.TorusKnotGeometry(1.42, 0.34, 110, 24, 2, 3)
+      : new THREE.TorusKnotGeometry(1.42, 0.34, 220, 44, 2, 3),
     chromeMat
   );
   heroObj.add(mainSculpture);
 
   // Outer sleek optical crystal halo
   const crystalHalo = new THREE.Mesh(
-    new THREE.TorusGeometry(2.25, 0.095, 36, 140),
+    isMobileInit
+      ? new THREE.TorusGeometry(2.25, 0.095, 18, 72)
+      : new THREE.TorusGeometry(2.25, 0.095, 36, 140),
     crystalMat
   );
   crystalHalo.rotation.set(0.65, 0.35, 0);
   heroObj.add(crystalHalo);
 
   // Subtle orbiting champagne pearls
-  const pearlGeo = new THREE.SphereGeometry(0.10, 28, 28);
+  const pearlGeo = new THREE.SphereGeometry(0.10, isMobileInit ? 14 : 28, isMobileInit ? 14 : 28);
   const pearls = [];
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * Math.PI * 2;
@@ -258,7 +277,7 @@ export function initShaderWorld() {
   }
 
   /* 3. Delicate floating ambient bokeh dust */
-  const count = 220;
+  const count = isMobileInit ? 90 : 220;
   const posArr = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
     posArr[i * 3] = (Math.random() - 0.5) * 20;
@@ -283,13 +302,22 @@ export function initShaderWorld() {
   const mouseSmooth = new THREE.Vector2(0, 0);
   let scrollNorm = 0;
   let scrollSmooth = 0;
+  let maxScrollDoc = 1;
   let paused = false;
 
-  function updateScroll() {
-    const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    scrollNorm = Math.min(1, Math.max(0, window.scrollY / maxS));
+  function cacheScrollBounds() {
+    maxScrollDoc = Math.max(1, document.documentElement.scrollHeight - lastH);
   }
 
+  function updateScroll() {
+    scrollNorm = Math.min(1, Math.max(0, window.scrollY / maxScrollDoc));
+  }
+
+  cacheScrollBounds();
+  window.addEventListener("load", () => {
+    cacheScrollBounds();
+    updateScroll();
+  });
   window.addEventListener("scroll", updateScroll, { passive: true });
   window.addEventListener("pointermove", (e) => {
     if (e.pointerType && e.pointerType !== "mouse") return;
@@ -301,18 +329,22 @@ export function initShaderWorld() {
   function handleResize() {
     const { w, h } = getViewportSize();
     if (w === lastW && h === lastH) return;
+    // Ignore mobile browser address-bar show/hide height jitter to prevent GPU buffer reallocation freeze on scroll
+    if (isMobileInit && w === lastW && Math.abs(h - lastH) < 180) return;
     lastW = w;
     lastH = h;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileInit ? 1.25 : 2));
+    cacheScrollBounds();
+    updateScroll();
   }
 
   window.addEventListener("resize", handleResize);
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", handleResize);
-  }
+  window.addEventListener("orientationchange", () => {
+    window.setTimeout(handleResize, 200);
+  });
 
   const clock = new THREE.Clock();
 
@@ -321,8 +353,6 @@ export function initShaderWorld() {
     const t = clock.getElapsedTime();
 
     if (!paused) {
-      handleResize();
-
       const isMobile = lastW <= 768;
       const isCompact = lastW < 960;
 
@@ -332,7 +362,7 @@ export function initShaderWorld() {
       } else {
         mouseSmooth.lerp(mouse, 0.06);
       }
-      scrollSmooth += (scrollNorm - scrollSmooth) * 0.08;
+      scrollSmooth += (scrollNorm - scrollSmooth) * (isMobile ? 0.28 : 0.08);
 
       silkMat.uniforms.uTime.value = t;
       silkMat.uniforms.uScroll.value = scrollSmooth;
@@ -367,19 +397,21 @@ export function initShaderWorld() {
       heroObj.scale.setScalar(baseScale * (1 + heroExit * 0.22));
       heroObj.visible = heroExit < 0.98;
 
-      mainSculpture.rotation.x = t * 0.20 + mouseSmooth.y * 0.45;
-      mainSculpture.rotation.y = t * 0.28 + mouseSmooth.x * 0.55;
-      crystalHalo.rotation.z = -t * 0.18;
-      crystalHalo.rotation.x = 0.65 + Math.sin(t * 0.32) * 0.18;
+      if (heroObj.visible) {
+        mainSculpture.rotation.x = t * 0.20 + mouseSmooth.y * 0.45;
+        mainSculpture.rotation.y = t * 0.28 + mouseSmooth.x * 0.55;
+        crystalHalo.rotation.z = -t * 0.18;
+        crystalHalo.rotation.x = 0.65 + Math.sin(t * 0.32) * 0.18;
 
-      pearls.forEach((p) => {
-        const a = p.userData.a + t * p.userData.s;
-        p.position.set(
-          Math.cos(a) * p.userData.r,
-          Math.sin(a * 1.3) * 0.65 + p.userData.y,
-          Math.sin(a) * 0.85
-        );
-      });
+        pearls.forEach((p) => {
+          const a = p.userData.a + t * p.userData.s;
+          p.position.set(
+            Math.cos(a) * p.userData.r,
+            Math.sin(a * 1.3) * 0.65 + p.userData.y,
+            Math.sin(a) * 0.85
+          );
+        });
+      }
 
       dust.rotation.y = t * 0.015;
       dust.position.y = scrollSmooth * 2.2;
