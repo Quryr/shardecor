@@ -93,72 +93,17 @@ const btnNextSlide = document.getElementById("cinema-next");
 let targetP = 0;
 let currentP = 0;
 let lastCounterIdx = 1;
-let lastMobileY = -1;
-let cachedMobileTop = 0;
-let cachedMobileScrollable = 1;
-let cachedMobileMaxShift = 0;
-
-function measureMobileCinema() {
-  if (!cinemaSection || !cinemaTrack) return;
-  const stickyH = cinemaSticky ? cinemaSticky.offsetHeight : window.innerHeight;
-  const viewW = cinemaViewport ? cinemaViewport.clientWidth : window.innerWidth;
-  cachedMobileTop = cinemaSection.getBoundingClientRect().top + window.scrollY;
-  cachedMobileScrollable = Math.max(1, cinemaSection.offsetHeight - stickyH);
-  cachedMobileMaxShift = Math.max(0, cinemaTrack.scrollWidth - viewW);
-  lastMobileY = -1;
-}
-
-function getCinemaScrollable() {
-  if (!cinemaSection) return 1;
-  if (window.innerWidth <= 768) return cachedMobileScrollable;
-  return Math.max(1, cinemaSection.offsetHeight - window.innerHeight);
-}
 
 function getCinemaProgress() {
   if (!cinemaSection) return 0;
-  if (window.innerWidth <= 768) {
-    const raw = (window.scrollY - cachedMobileTop) / cachedMobileScrollable;
-    return Math.min(1, Math.max(0, raw / 0.94));
-  }
   const rect = cinemaSection.getBoundingClientRect();
-  const scrollable = getCinemaScrollable();
+  const scrollable = Math.max(1, cinemaSection.offsetHeight - window.innerHeight);
   return Math.min(1, Math.max(0, -rect.top / scrollable));
-}
-
-function syncMobileCinema(force = false) {
-  if (!cinemaSection || !cinemaTrack || window.innerWidth > 768) return;
-  const sy = window.scrollY;
-  if (!force && sy === lastMobileY) return;
-  lastMobileY = sy;
-
-  const p = getCinemaProgress();
-  currentP = p;
-  targetP = p;
-
-  const tx = -p * cachedMobileMaxShift;
-  cinemaTrack.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`;
-
-  if (cinemaFill) {
-    cinemaFill.style.transform = `scaleX(${Math.max(0.05, p).toFixed(4)})`;
-  }
-
-  if (cinemaCounter) {
-    const idx = Math.min(PROJECTS.length, Math.max(1, Math.round(p * (PROJECTS.length - 1)) + 1));
-    if (idx !== lastCounterIdx) {
-      lastCounterIdx = idx;
-      cinemaCounter.textContent = `0${idx} / 0${PROJECTS.length}`;
-    }
-  }
 }
 
 function tickCinema() {
   window.requestAnimationFrame(tickCinema);
-  if (!cinemaSection || !cinemaTrack) return;
-
-  if (window.innerWidth <= 768) {
-    syncMobileCinema(false);
-    return;
-  }
+  if (!cinemaSection || !cinemaTrack || window.innerWidth <= 768) return;
 
   targetP = getCinemaProgress();
   currentP += (targetP - currentP) * 0.09;
@@ -193,39 +138,28 @@ function tickCinema() {
 
 function scrollCinemaBy(deltaFrac) {
   if (!cinemaSection) return;
-  const scrollable = getCinemaScrollable();
+  const scrollable = Math.max(1, cinemaSection.offsetHeight - window.innerHeight);
   const nextP = Math.min(1, Math.max(0, getCinemaProgress() + deltaFrac));
   const top = cinemaSection.getBoundingClientRect().top + window.scrollY + nextP * scrollable;
   window.scrollTo({ top, behavior: "smooth" });
 }
 
+// On mobile (<= 768px), keep counter synced with native horizontal swipe
+if (cinemaViewport) {
+  cinemaViewport.addEventListener("scroll", () => {
+    if (window.innerWidth > 768 || !cinemaCounter) return;
+    const maxS = Math.max(1, cinemaViewport.scrollWidth - cinemaViewport.clientWidth);
+    const frac = Math.min(1, Math.max(0, cinemaViewport.scrollLeft / maxS));
+    const idx = Math.min(PROJECTS.length, Math.max(1, Math.round(frac * (PROJECTS.length - 1)) + 1));
+    if (idx !== lastCounterIdx) {
+      lastCounterIdx = idx;
+      cinemaCounter.textContent = `0${idx} / 0${PROJECTS.length}`;
+    }
+  }, { passive: true });
+}
+
 if (btnPrevSlide) btnPrevSlide.addEventListener("click", () => scrollCinemaBy(-0.16));
 if (btnNextSlide) btnNextSlide.addEventListener("click", () => scrollCinemaBy(0.16));
-
-measureMobileCinema();
-syncMobileCinema(true);
-window.addEventListener("scroll", () => syncMobileCinema(false), { passive: true });
-window.addEventListener("touchmove", () => syncMobileCinema(false), { passive: true });
-window.addEventListener("resize", () => {
-  measureMobileCinema();
-  syncMobileCinema(true);
-});
-window.addEventListener("orientationchange", () => {
-  window.setTimeout(() => {
-    measureMobileCinema();
-    syncMobileCinema(true);
-  }, 200);
-});
-window.addEventListener("load", () => {
-  measureMobileCinema();
-  syncMobileCinema(true);
-});
-if (document.fonts && document.fonts.ready) {
-  document.fonts.ready.then(() => {
-    measureMobileCinema();
-    syncMobileCinema(true);
-  });
-}
 tickCinema();
 
 /* 3. Interactive Hover-Preview Price Index */
